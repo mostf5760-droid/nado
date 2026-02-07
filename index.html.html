@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZARA Women</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#f5f5f5}
+
+/* Header */
+header{
+  background:#000;color:#fff;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+header h1{letter-spacing:3px}
+nav a{
+  color:#fff;
+  margin-left:15px;
+  cursor:pointer;
+  text-decoration:none
+}
+
+/* Slider */
+.slider img{
+  width:100%;
+  height:300px;
+  object-fit:cover
+}
+
+/* Products */
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:20px;
+  padding:20px
+}
+.product{
+  background:#fff;
+  padding:10px;
+  text-align:center;
+  border-radius:5px
+}
+.product img{
+  width:100%;
+  height:220px;
+  object-fit:cover
+}
+button{
+  background:#000;
+  color:#fff;
+  border:none;
+  padding:10px;
+  width:100%;
+  cursor:pointer;
+  margin-top:5px
+}
+
+/* Cart */
+#cart{
+  position:fixed;
+  right:20px;
+  top:20px;
+  background:#fff;
+  border:1px solid #000;
+  padding:10px;
+  width:250px;
+  display:none
+}
+
+/* Admin Panel */
+#adminPanel{
+  display:none;
+  background:#fff;
+  padding:20px;
+  margin:20px
+}
+input{
+  width:100%;
+  padding:8px;
+  margin:5px 0
+}
+.admin-product{
+  display:flex;
+  justify-content:space-between;
+  margin:5px 0
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ZARA</h1>
+  <nav>
+    <a onclick="toggleCart()">🛒 السلة</a>
+    <a onclick="adminLogin()">Admin</a>
+  </nav>
+</header>
+
+<div class="slider">
+  <img src="https://via.placeholder.com/1200x300?text=NEW+WOMEN+COLLECTION">
+</div>
+
+<div class="products" id="products"></div>
+
+<!-- Cart -->
+<div id="cart">
+  <h3>سلة المشتريات</h3>
+  <div id="cartItems"></div>
+  <p>الإجمالي: $<span id="total">0</span></p>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel">
+  <h2>لوحة تحكم الأدمن</h2>
+
+  <h3>إضافة منتج</h3>
+  <input id="name" placeholder="اسم المنتج">
+  <input id="price" placeholder="السعر">
+  <input id="qty" placeholder="الكمية">
+  <input id="img" placeholder="رابط الصورة">
+  <button onclick="addProduct()">إضافة</button>
+
+  <h3>المنتجات</h3>
+  <div id="adminProducts"></div>
+</div>
+
+<script>
+/* Admin Data */
+const ADMIN_EMAIL = "admin@zara.com";
+const ADMIN_PASS = "123456";
+let isAdmin = false;
+
+/* Products (نساء فقط) */
+let products = [
+ {name:"فستان أسود",price:45,qty:5,img:"https://via.placeholder.com/200?text=Dress"},
+ {name:"جاكيت نسائي",price:60,qty:3,img:"https://via.placeholder.com/200?text=Jacket"},
+ {name:"حذاء كعب",price:40,qty:8,img:"https://via.placeholder.com/200?text=Heels"}
+];
+
+let cart=[];
+
+/* Render Products */
+function render(){
+  const p=document.getElementById("products");
+  p.innerHTML="";
+  products.forEach((x,i)=>{
+    p.innerHTML+=`
+    <div class="product">
+      <img src="${x.img}">
+      <h3>${x.name}</h3>
+      <p>$${x.price}</p>
+      <p>الكمية: ${x.qty}</p>
+      <button onclick="addToCart(${i})">أضف للسلة</button>
+    </div>`;
+  });
+  renderAdmin();
+}
+render();
+
+/* Cart */
+function toggleCart(){
+ document.getElementById("cart").style.display=
+ document.getElementById("cart").style.display=="block"?"none":"block";
+}
+function addToCart(i){
+ if(products[i].qty>0){
+  cart.push(products[i]);
+  products[i].qty--;
+  updateCart();
+  render();
+ }
+}
+function updateCart(){
+ let t=0;
+ document.getElementById("cartItems").innerHTML="";
+ cart.forEach(x=>{
+  t+=x.price;
+  document.getElementById("cartItems").innerHTML+=`<p>${x.name}</p>`;
+ });
+ document.getElementById("total").innerText=t;
+}
+
+/* Admin */
+function adminLogin(){
+ const email=prompt("الإيميل:");
+ const pass=prompt("كلمة المرور:");
+ if(email===ADMIN_EMAIL && pass===ADMIN_PASS){
+   isAdmin=true;
+   document.getElementById("adminPanel").style.display="block";
+   alert("تم الدخول كأدمن");
+ }else alert("بيانات خاطئة");
+}
+
+function addProduct(){
+ products.push({
+  name:name.value,
+  price:Number(price.value),
+  qty:Number(qty.value),
+  img:img.value
+ });
+ render();
+}
+
+function renderAdmin(){
+ if(!isAdmin) return;
+ const a=document.getElementById("adminProducts");
+ a.innerHTML="";
+ products.forEach((x,i)=>{
+  a.innerHTML+=`
+  <div class="admin-product">
+   ${x.name}
+   <button onclick="products.splice(${i},1);render()">❌</button>
+  </div>`;
+ });
+}
+</script>
+
+</body>
+</html>
